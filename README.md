@@ -47,9 +47,34 @@ Up to 500 rows and 1 MB per uploaded file. CSV stays on the current device.
 
 Only issues that you explicitly save as feedback are persisted in browser storage. You can export those examples as JSON or reset them. If you clear your site's local storage, saved feedback is also deleted. Input issues are not sent to external services.
 
+## Reproducible baseline evaluation
+
+Run with Node.js 18+ (no dependencies):
+
+```sh
+node evaluation/evaluate.cjs
+```
+
+The runner reuses the actual classifier from `index.html`, disables saved browser feedback, checks exact normalized text overlap against the starter data, and reports a confusion matrix and per-class metrics. The initial **synthetic** evaluation uses 48 training examples and 12 separate hand-written examples.
+
+| Metric | Result |
+| --- | ---: |
+| Correct predictions | 8/12 |
+| Accuracy | 66.67% |
+| Macro F1 | 65.83% |
+
+| Actual / predicted | bug | feature | docs | question |
+| --- | ---: | ---: | ---: | ---: |
+| bug | 2 | 1 | 0 | 0 |
+| feature | 0 | 3 | 0 | 0 |
+| docs | 0 | 1 | 2 | 0 |
+| question | 1 | 1 | 0 | 1 |
+
+Question recall was 33.33%; feature precision was 50.00%. These are useful error-analysis leads, not evidence of generalization to real GitHub issues. Exact duplicate checks do not exclude semantic overlap. Future model changes should be tested on additional independent examples.
+
 ## Limitations
 
-This is a **learning and portfolio prototype**, not a production incident-management product. Starter data is small, hand-written and English-only; accuracy is not benchmarked. Relative model fit is **not a calibrated probability**. Text similarity does not establish whether issues are duplicates. Priority rules can be incorrect or miss emergencies. A human should assess all consequential decisions, particularly security and incidents.
+This is a **learning and portfolio prototype**, not a production incident-management product. Starter data is small, hand-written and English-only; real-world accuracy is not benchmarked. Relative model fit is **not a calibrated probability**. Text similarity does not establish whether issues are duplicates. Priority rules can be incorrect or miss emergencies. A human should assess all consequential decisions, particularly security and incidents.
 
 ## Built with
 
@@ -57,7 +82,7 @@ HTML, CSS, vanilla JavaScript, Multinomial Naive Bayes, TF-IDF, LocalStorage, th
 
 ## Possible next improvements
 
-- Evaluate with separate held-out test issues and show a confusion matrix.
+- Expand independent evaluation data and investigate classification errors.
 - Enable optional imports of public GitHub issues with user permission.
 - Add portable dataset import, multilingual tokenization, and model comparison.
 - Improve low-confidence escalation with a measured validation dataset.
